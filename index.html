@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17345c">
+<title>Monster Quest: Little Trainers</title>
+<style>
+:root{--navy:#17345c;--blue:#4c8ed9;--sky:#bce9ff;--cream:#fff9e9;--green:#76c878;--yellow:#ffd45e;--pink:#f5a9c8;--red:#e76c6c}
+*{box-sizing:border-box}body{margin:0;background:#13294b;color:var(--navy);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input{font:inherit}button{touch-action:manipulation;cursor:pointer}
+#game{width:min(100%,980px);min-height:100vh;margin:auto;padding:12px;background:linear-gradient(180deg,#bdeaff 0 34%,#a4dc91 34% 100%);overflow:hidden}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:#fff;border:4px solid var(--navy);border-radius:15px;padding:10px;box-shadow:0 4px 0 var(--navy)}
+.brand{font-size:clamp(18px,4vw,25px);font-weight:1000;letter-spacing:.4px}.stats{display:flex;gap:7px;flex-wrap:wrap}.chip{background:#fff0b7;border:2px solid var(--navy);border-radius:20px;padding:5px 10px;font-weight:850;font-size:13px}
+.screen{max-width:850px;margin:15px auto;background:var(--cream);border:4px solid var(--navy);border-radius:19px;padding:clamp(14px,3vw,24px);box-shadow:0 6px 0 var(--navy)}
+.hidden{display:none!important}h1{font-size:clamp(26px,6vw,42px);line-height:1.1;margin:7px 0 10px}h2{font-size:clamp(20px,4.5vw,28px);margin:8px 0}h3{margin:12px 0 6px}.muted{color:#53677f;font-weight:650}.center{text-align:center}.monster{font-size:clamp(56px,13vw,94px);display:inline-block;animation:bob 1.7s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-8px) rotate(3deg)}}
+input{width:100%;border:3px solid var(--navy);border-radius:12px;padding:13px;font-size:18px;margin:7px 0 14px;background:white}
+.btn{border:3px solid var(--navy);border-radius:13px;background:var(--yellow);color:var(--navy);font-weight:900;padding:12px 16px;min-height:48px;box-shadow:0 4px 0 var(--navy)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--navy)}.btn.blue{background:#a9d5ff}.btn.green{background:#9ce6a1}.btn.pink{background:#ffc1d8}.btn:disabled{opacity:.5;cursor:not-allowed}
+.avatar-grid,.world-grid,.badge-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:13px 0}
+.avatar{border:3px solid #9aacc0;border-radius:13px;background:#fff;padding:10px 4px;font-size:32px}.avatar small{display:block;font-size:12px;font-weight:850}.avatar.selected{border-color:#246dd0;background:#e1f0ff;outline:2px solid #8dbfff}
+.world{border:3px solid var(--navy);border-radius:15px;background:#fff;padding:12px 7px;min-height:132px}.world .emoji{font-size:35px}.world strong,.world small{display:block}.world small{font-size:12px;color:#53677f;font-weight:700}.world.locked{filter:grayscale(1);opacity:.48}
+.progress{height:14px;border:2px solid var(--navy);border-radius:20px;background:#dceaff;overflow:hidden;margin:10px 0}.progress span{display:block;height:100%;width:0;background:#3ebd71;transition:width .2s}
+.answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:17px 0}.answer{border:3px solid var(--navy);border-radius:13px;background:#fff;padding:14px 8px;min-height:62px;font-size:clamp(17px,3vw,21px);font-weight:900;color:var(--navy)}.answer.correct{background:#a5edaa;border-color:#258444}.answer.wrong{background:#ffc4c4;border-color:#c43d3d}
+.feedback{background:#dceeff;border-radius:12px;padding:12px;min-height:48px;font-weight:800}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.row.spread{justify-content:space-between}
+.badge{border:2px solid var(--navy);border-radius:12px;background:white;padding:9px 4px;text-align:center}.badge .medal{font-size:30px}.badge small{display:block;font-weight:850}.badge.locked{filter:grayscale(1);opacity:.4}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}footer{text-align:center;font-size:12px;font-weight:750;color:#234d75;padding:12px}
+@media(max-width:520px){#game{padding:8px}.screen{margin:12px auto;padding:14px}.avatar-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.world-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.badge-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.answers{grid-template-columns:1fr}.btn{padding:11px 13px}.actions .btn{flex:1}}
+</style>
+</head>
+<body>
+<main id="game">
+<header><div class="brand">⚡ MONSTER QUEST</div><div class="stats"><span class="chip" id="playerChip">Little Trainer</span><span class="chip">⭐ <b id="stars">0</b></span><span class="chip">🏅 <b id="badgeTotal">0</b>/6</span></div></header>
+
+<section class="screen center" id="welcomeScreen">
+<div class="monster">🐣</div><h1>Monster Quest!</h1>
+<p class="muted">A reading and Pokémon knowledge adventure for little trainers.</p>
+<label for="playerName"><b>What's your name, trainer?</b></label><input id="playerName" maxlength="18" placeholder="Type your name">
+<h3>Choose your trainer</h3><div class="avatar-grid" id="avatarPicker">
+<button class="avatar selected" data-avatar="🧢">🧢<small>Cap</small></button>
+<button class="avatar" data-avatar="🧒">🧒<small>Explorer</small></button>
+<button class="avatar" data-avatar="👧">👧<small>Adventurer</small></button>
+</div><button class="btn" id="startBtn">START MY QUEST ▶</button>
+<p class="muted" style="font-size:12px;margin-top:14px">Your progress is saved on this device and browser.</p>
+</section>
+
+<section class="screen hidden" id="homeScreen">
+<div class="row"><div class="monster" id="homeAvatar">🧢</div><div><h1 id="hello">Hello, Trainer!</h1><p class="muted">Choose a world. Earn its badge to unlock the next one.</p></div></div>
+<div class="progress"><span id="totalProgress"></span></div><p class="muted" id="progressLabel"></p>
+<h2>🗺️ Your adventure map</h2><div class="world-grid" id="worldGrid"></div>
+<div class="actions"><button class="btn blue" id="badgesBtn">🏅 My badges</button><button class="btn pink" id="changeBtn">✨ Change trainer</button><button class="btn" id="resetBtn">↻ Restart from zero</button></div>
+</section>
+
+<section class="screen hidden" id="quizScreen">
+<div class="row spread"><span class="chip" id="worldName">World</span><span class="chip" id="questionNumber">1 / 8</span></div>
+<div class="progress"><span id="questionProgress"></span></div>
+<div class="center"><div class="monster" id="quizMonster">🐾</div></div>
+<h2 class="center" id="question">Question</h2><p class="muted center" id="hint">Take your time!</p>
+<div class="answers" id="answerButtons"></div><div class="feedback hidden" id="feedback" aria-live="polite"></div>
+<div class="actions"><button class="btn hidden" id="nextBtn">NEXT ➜</button><button class="btn blue" id="leaveBtn">LEAVE LEVEL</button></div>
+</section>
+
+<section class="screen hidden center" id="resultScreen">
+<div class="monster" id="resultMonster">🏆</div><h1 id="resultHeading">Well done!</h1><p class="muted" id="resultMessage"></p>
+<div class="chip" id="badgeMessage"></div><p id="earnedStars" style="font-size:26px"></p>
+<div class="actions" style="justify-content:center"><button class="btn" id="resultHomeBtn">BACK TO WORLDS</button><button class="btn blue" id="retryBtn">TRY AGAIN</button></div>
+</section>
+
+<section class="screen hidden" id="badgeScreen">
+<h1>🏅 Badge Collection</h1><p class="muted">Earn a badge by getting at least 5 answers correct in a world.</p>
+<div class="badge-grid" id="badgeGrid"></div><button class="btn" id="badgeBackBtn">BACK TO WORLDS</button>
+</section>
+
+<section class="screen hidden center" id="victoryScreen">
+<div class="monster">🎉</div><h1>QUEST COMPLETE!</h1><p class="muted">You explored every world and defeated the Champion. You are a Super Little Trainer!</p>
+<div style="font-size:42px">🏅 ⭐ 🏆 ⭐ 🏅</div><button class="btn" id="victoryBadgesBtn">SEE MY BADGES</button>
+</section>
+<footer>Original game artwork • Pokémon names and facts are used for quiz questions.</footer>
+</main>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const worlds = [
+ {name:"Word Meadow",emoji:"🌼",badge:"🌻",monster:"🐥",desc:"Letters and first sounds",kind:"reading",questions:[
+  ["Which letter starts the word sun?","S","M","T","B",0,"Sun starts with the letter S."],
+  ["Which word begins with the /m/ sound?","moon","fish","cat","dog",0,"Moon starts with the /m/ sound."],
+  ["Which word rhymes with cat?","hat","sun","bed","pig",0,"Cat and hat end with the same sound."],
+  ["What is the first letter in dog?","D","B","G","O",0,"Dog begins with D."],
+  ["Which one is a colour?","blue","jump","milk","tree",0,"Blue is a colour."],
+  ["Which letter comes after A?","B","D","C","E",0,"B comes after A."],
+  ["Which word starts with the /s/ sound?","sock","map","hen","cup",0,"Sock starts with /s/."],
+  ["Which one is an animal?","duck","book","chair","spoon",0,"A duck is an animal."]
+ ]},
+ {name:"Sound Forest",emoji:"🌳",badge:"🍃",monster:"🦊",desc:"Sounds and little words",kind:"reading",questions:[
+  ["Which word has three letters?","hen","frog","snake","rabbit",0,"H-E-N has three letters."],
+  ["Which word starts with B?","ball","cake","fish","sun",0,"Ball begins with B."],
+  ["What sound does the letter F make?","fff","mmm","sss","lll",0,"F makes the /f/ sound."],
+  ["Which word rhymes with log?","dog","hat","cup","pen",0,"Log and dog rhyme."],
+  ["Choose the word made by c-a-t.","cat","cot","cut","can",0,"Blend the sounds: c-a-t."],
+  ["Which word starts with the /p/ sound?","pig","van","jam","net",0,"Pig starts with /p/."],
+  ["How many sounds can you hear in 'sun'?","3","1","2","4",0,"Sun has three sounds: s-u-n."],
+  ["Which word rhymes with hen?","pen","sit","top","bug",0,"Hen and pen rhyme."]
+ ]},
+ {name:"Sentence Shore",emoji:"🏖️",badge:"🐚",monster:"🐬",desc:"Read short sentences",kind:"reading",questions:[
+  ["Which sentence says the dog can run?","The dog can run.","The fish can fly.","The cat is blue.","The sun is wet.",0,"The first sentence says the dog can run."],
+  ["Fill the gap: I ___ a red hat.","see","is","am","has",0,"I see a red hat."],
+  ["What is the opposite of hot?","cold","warm","sun","big",0,"Cold is the opposite of hot."],
+  ["Choose the correct sentence.","A cat is on the mat.","A cat are on mat.","Cat on the is mat.","A cat in mat.",0,"A cat is on the mat."],
+  ["Which word tells us an action?","jump","blue","soft","round",0,"Jump is an action word."],
+  ["Fill the gap: The sun is ___.","hot","run","book","eat",0,"The sun is hot."],
+  ["Which word means the opposite of big?","small","tall","wide","long",0,"Small is the opposite of big."],
+  ["Choose the sentence with a full stop.","I see a cat.","I see a cat?","I see a cat!","I see a cat,",0,"A full stop ends this telling sentence."]
+ ]},
+ {name:"Pokémon Park",emoji:"⚡",badge:"⚡",monster:"⚡",desc:"Pokémon facts quiz",kind:"pokemon",questions:[
+  ["What type of Pokémon is Pikachu?","Electric","Water","Fire","Grass",0,"Pikachu is an Electric-type Pokémon."],
+  ["Which Pokémon is known as the Seed Pokémon?","Bulbasaur","Pikachu","Squirtle","Eevee",0,"Bulbasaur is known as the Seed Pokémon."],
+  ["Which of these is a Water-type Pokémon?","Squirtle","Charmander","Ponyta","Oddish",0,"Squirtle is a Water-type Pokémon."],
+  ["What is at the end of Charmander's tail?","A flame","A leaf","A shell","A bell",0,"Charmander has a flame on its tail."],
+  ["Which Pokémon can evolve into Raichu?","Pikachu","Psyduck","Meowth","Snorlax",0,"Pikachu can evolve into Raichu."],
+  ["Which Pokémon is known for sleeping a lot?","Snorlax","Pikachu","Eevee","Mew",0,"Snorlax is famous for sleeping."],
+  ["Which Pokémon is a Fire type?","Charmander","Squirtle","Bulbasaur","Psyduck",0,"Charmander is a Fire-type Pokémon."],
+  ["Which Pokémon has a plant bulb on its back?","Bulbasaur","Jigglypuff","Pikachu","Meowth",0,"Bulbasaur has a plant bulb on its back."]
+ ]},
+ {name:"Evolution Mountain",emoji:"⛰️",badge:"💎",monster:"🐲",desc:"More Pokémon discoveries",kind:"pokemon",questions:[
+  ["Which Pokémon evolves from Bulbasaur?","Ivysaur","Charizard","Wartortle","Pidgeotto",0,"Bulbasaur evolves into Ivysaur."],
+  ["Which type is super effective against Water?","Electric","Normal","Ghost","Fairy",0,"Electric-type moves are super effective against Water."],
+  ["What type is Charmander?","Fire","Water","Grass","Rock",0,"Charmander is a Fire-type Pokémon."],
+  ["Which Pokémon has many possible evolutions?","Eevee","Ditto","Magikarp","Lapras",0,"Eevee has several different evolutions."],
+  ["What does Squirtle evolve into first?","Wartortle","Blastoise","Ivysaur","Charmeleon",0,"Squirtle evolves into Wartortle first."],
+  ["Which type is strong against Grass?","Fire","Water","Ground","Rock",0,"Fire is super effective against Grass."],
+  ["Which Pokémon is known as the Mouse Pokémon?","Pikachu","Snorlax","Lapras","Onix",0,"Pikachu is known as the Mouse Pokémon."],
+  ["What does Magikarp evolve into?","Gyarados","Dragonite","Psyduck","Golduck",0,"Magikarp evolves into Gyarados."]
+ ]}
+];
+const boss={name:"Champion Castle",emoji:"🏰",badge:"👑",monster:"🐉",desc:"The final trainer challenge",kind:"boss",questions:[
+ ["What is Charmander's final evolution?","Charizard","Charmeleon","Bulbasaur","Squirtle",0,"Charmander evolves into Charmeleon, then Charizard."],
+ ["Which Pokémon is the final evolution of Squirtle?","Blastoise","Wartortle","Charizard","Venusaur",0,"Squirtle evolves into Wartortle, then Blastoise."],
+ ["Which type is super effective against Fire?","Water","Grass","Bug","Ice",0,"Water-type moves are super effective against Fire."],
+ ["Which Pokémon is known as the Genetic Pokémon?","Mewtwo","Eevee","Pikachu","Snorlax",0,"Mewtwo is known as the Genetic Pokémon."],
+ ["Which Pokémon evolves into Gyarados?","Magikarp","Psyduck","Goldeen","Poliwag",0,"Magikarp evolves into Gyarados."],
+ ["Which word rhymes with light?","kite","cat","dog","cup",0,"Light and kite rhyme."]
+]};
+const stages=[...worlds,boss];
+let saveData={name:"",avatar:"🧢",stars:0,completed:[],best:{}};
+let selectedAvatar="🧢",activeStage=0,round=[],questionIndex=0,correctCount=0,answered=false;
+function loadSave(){try{const v=JSON.parse(localStorage.getItem("monsterQuestSave"));if(v&&typeof v==="object")saveData={...saveData,...v}}catch(e){}}
+function persist(){try{localStorage.setItem("monsterQuestSave",JSON.stringify(saveData))}catch(e){}}
+function show(id){["welcomeScreen","homeScreen","quizScreen","resultScreen","badgeScreen","victoryScreen"].forEach(s=>$(s).classList.toggle("hidden",s!==id))}
+function shuffle(list){const a=list.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function playSound(kind){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const ctx=new AC(),osc=ctx.createOscillator(),gain=ctx.createGain();osc.connect(gain);gain.connect(ctx.destination);const notes=kind==="good"?[660,880]:kind==="bad"?[220,165]:[523,659,784,1046];const now=ctx.currentTime;notes.forEach((n,i)=>{osc.frequency.setValueAtTime(n,now+i*.13);gain.gain.setValueAtTime(.12,now+i*.13);gain.gain.exponentialRampToValueAtTime(.001,now+i*.13+.12)});osc.start();osc.stop(now+notes.length*.13+.14);osc.onended=()=>ctx.close()}catch(e){}}
+function updateHeader(){$("playerChip").textContent=saveData.avatar+" "+saveData.name;$("stars").textContent=saveData.stars;$("badgeTotal").textContent=saveData.completed.length}
+function enterGame(){saveData.name=$("playerName").value.trim()||"Trainer";saveData.avatar=selectedAvatar;persist();renderHome()}
+function renderHome(){updateHeader();$("hello").textContent="Hello, "+saveData.name+"!";$("homeAvatar").textContent=saveData.avatar;const n=saveData.completed.length;$("totalProgress").style.width=(n/6*100)+"%";$("progressLabel").textContent=n+" of 6 badges earned";
+$("worldGrid").innerHTML="";stages.forEach((w,i)=>{const unlocked=i===0||saveData.completed.includes(i-1);const earned=saveData.completed.includes(i);const b=document.createElement("button");b.className="world"+(!unlocked?" locked":"");b.disabled=!unlocked;b.innerHTML='<span class="emoji">'+(earned?"🏅":w.emoji)+'</span><strong>'+w.name+'</strong><small>'+(earned?"Badge earned":unlocked?w.desc:"🔒 Complete the previous world")+'</small>';b.addEventListener("click",()=>startStage(i));$("worldGrid").appendChild(b)});show("homeScreen")}
+function startStage(i){activeStage=i;round=shuffle(stages[i].questions);questionIndex=0;correctCount=0;show("quizScreen");renderQuestion()}
+function renderQuestion(){answered=false;const w=stages[activeStage],q=round[questionIndex];$("worldName").textContent=w.name;$("questionNumber").textContent=(questionIndex+1)+" / "+round.length;$("questionProgress").style.width=(questionIndex/round.length*100)+"%";$("quizMonster").textContent=w.monster;$("question").textContent=q[0];$("hint").textContent=w.kind==="reading"?"👀 Look carefully and sound it out!":w.kind==="pokemon"?"🔎 Pokémon knowledge time!":"🏆 Champion challenge!";$("feedback").classList.add("hidden");$("nextBtn").classList.add("hidden");$("answerButtons").innerHTML="";
+const options=shuffle(q.slice(1,5).map((label,i)=>({label,correct:i===q[5]})));options.forEach(o=>{const b=document.createElement("button");b.className="answer";b.textContent=o.label;b.addEventListener("click",()=>answerQuestion(b,o.correct,q));$("answerButtons").appendChild(b)})}
+function answerQuestion(button,isCorrect,q){if(answered)return;answered=true;const correctAnswer=q[1+q[5]];document.querySelectorAll(".answer").forEach(b=>{b.disabled=true;if(b.textContent===correctAnswer)b.classList.add("correct")});
+if(isCorrect){correctCount++;saveData.stars+=2;playSound("good");$("feedback").textContent="⭐ Correct! "+q[6]}else{button.classList.add("wrong");playSound("bad");$("feedback").textContent="Good try! The correct answer is "+correctAnswer+". "+q[6]}
+persist();updateHeader();$("feedback").classList.remove("hidden");$("nextBtn").classList.remove("hidden");$("nextBtn").textContent=questionIndex===round.length-1?"SEE MY RESULT":"NEXT QUESTION ➜"}
+function finishStage(){const earned=correctCount>=5&&!saveData.completed.includes(activeStage);if(earned)saveData.completed.push(activeStage);saveData.best[activeStage]=Math.max(saveData.best[activeStage]||0,correctCount);persist();updateHeader();
+$("resultMonster").textContent=correctCount>=6?"🏆":"🌟";$("resultHeading").textContent=correctCount===round.length?"Perfect, "+saveData.name+"!":correctCount>=5?"Well done, "+saveData.name+"!":"Keep practising, "+saveData.name+"!";$("resultMessage").textContent="You got "+correctCount+" out of "+round.length+" correct. You earned "+(correctCount*2)+" stars.";const w=stages[activeStage];$("badgeMessage").textContent=earned?"NEW BADGE: "+w.badge+" "+w.name:saveData.completed.includes(activeStage)?"Badge already earned: "+w.badge:"Get at least 5 correct to earn this badge."; $("earnedStars").textContent="⭐".repeat(Math.min(8,correctCount))||"💪";show("resultScreen");if(correctCount>=5)playSound("win");
+if(saveData.completed.length===6){$("resultHomeBtn").textContent="VIEW QUEST VICTORY"}}
+function goAfterResult(){if(saveData.completed.length===6){show("victoryScreen")}else renderHome()}
+function showBadges(){ $("badgeGrid").innerHTML="";stages.forEach((w,i)=>{const earned=saveData.completed.includes(i);const d=document.createElement("div");d.className="badge"+(earned?"":" locked");d.innerHTML='<div class="medal">'+(earned?w.badge:"🔒")+'</div><small>'+w.name+'</small><small>'+(earned?"Earned":"Not earned")+'</small>'; $("badgeGrid").appendChild(d)});show("badgeScreen")}
+function resetAll(){if(confirm("Start again from zero? This clears all stars, badges and saved progress on this browser.")){const name=saveData.name,avatar=saveData.avatar;saveData={name,avatar,stars:0,completed:[],best:{}};persist();renderHome()}}
+$("startBtn").addEventListener("click",enterGame);
+document.querySelectorAll(".avatar").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".avatar").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");selectedAvatar=b.dataset.avatar}));
+$("nextBtn").addEventListener("click",()=>{if(questionIndex<round.length-1){questionIndex++;renderQuestion()}else finishStage()});
+$("leaveBtn").addEventListener("click",renderHome);$("resultHomeBtn").addEventListener("click",goAfterResult);$("retryBtn").addEventListener("click",()=>startStage(activeStage));
+$("badgesBtn").addEventListener("click",showBadges);$("badgeBackBtn").addEventListener("click",renderHome);$("victoryBadgesBtn").addEventListener("click",showBadges);
+$("changeBtn").addEventListener("click",()=>{selectedAvatar=saveData.avatar;$("playerName").value=saveData.name;document.querySelectorAll(".avatar").forEach(b=>b.classList.toggle("selected",b.dataset.avatar===selectedAvatar));$("startBtn").textContent="SAVE MY TRAINER";show("welcomeScreen")});
+$("resetBtn").addEventListener("click",resetAll);
+loadSave();if(saveData.name){$("playerName").value=saveData.name;selectedAvatar=saveData.avatar;document.querySelectorAll(".avatar").forEach(b=>b.classList.toggle("selected",b.dataset.avatar===selectedAvatar));renderHome()}else show("welcomeScreen");
+</script>
+</body>
+</html>
